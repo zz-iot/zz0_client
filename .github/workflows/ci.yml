@@ -16,8 +16,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+      - uses: actions/checkout@v7
+      - uses: zz-iot/setup-zig@v1
         with:
           version: '0.17.1'
       - run: zig fmt --check build.zig src interop/client.zig
@@ -27,13 +27,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
-      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+      - uses: actions/checkout@v7
+      - uses: zz-iot/setup-zig@v1
         with:
           version: '0.17.1'
       - name: Install independent peer build dependencies
         run: sudo apt-get update && sudo apt-get install -y cmake g++ libfoonathan-memory-dev libssl-dev
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/xrce-peers
           key: xrce-client-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('interop/build_peers.py') }}
@@ -42,7 +42,7 @@ jobs:
       - run: zig build interop-client -Doptimize=ReleaseSafe
       - name: Verify independent sample receipt
         run: python3 interop/run.py --client zig-out/bin/zz0_interop_client --prefix "$RUNNER_TEMP/xrce-peers/install" --logs "$RUNNER_TEMP/interop-logs"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: independent-interop-logs
